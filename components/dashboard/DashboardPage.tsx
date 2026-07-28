@@ -60,7 +60,7 @@ export function DashboardPage() {
                         </div>
                       </div>
                     </div>
-                    <Link href="/workspace" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-white/85 transition hover:bg-white/[0.08]">
+                    <Link href={`/workspace?id=${project.id}`} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-white/85 transition hover:bg-white/[0.08]">
                       Open workspace
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>

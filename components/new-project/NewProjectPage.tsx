@@ -70,7 +70,7 @@ export function NewProjectPage() {
     }
     const project = await response.json() as { id: string };
     window.sessionStorage.setItem("new-project", JSON.stringify({ ...payload, id: project.id }));
-    router.push("/workspace");
+    router.push(`/workspace?id=${project.id}`);
   };
 
   const handleNext = () => {

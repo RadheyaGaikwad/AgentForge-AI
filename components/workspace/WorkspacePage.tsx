@@ -155,9 +155,41 @@ export function WorkspacePage() {
       }
 
       try {
+        const searchParams = new URLSearchParams(window.location.search);
+        const projectId = searchParams.get("id");
         const storedProject = window.sessionStorage.getItem("new-project");
 
-        if (!storedProject) {
+        let payload: { name: string; description: string; type: string; stack: string[]; id?: string } | null = null;
+
+        if (storedProject) {
+          payload = JSON.parse(storedProject) as {
+            name: string;
+            description: string;
+            type: string;
+            stack: string[];
+            id?: string;
+          };
+        }
+
+        if (projectId && (!payload || payload.id !== projectId)) {
+          const response = await fetch("/api/projects");
+          if (response.ok) {
+            const projects = (await response.json()) as Array<{ id: string; name: string; prompt: string }>;
+            const selectedProject = projects.find((project) => project.id === projectId);
+            if (selectedProject) {
+              payload = {
+                id: selectedProject.id,
+                name: selectedProject.name,
+                description: selectedProject.prompt ?? "",
+                type: "Web Application",
+                stack: [],
+              };
+              window.sessionStorage.setItem("new-project", JSON.stringify(payload));
+            }
+          }
+        }
+
+        if (!payload) {
           setProject(createDefaultProject());
           setEvents([
             {
@@ -172,13 +204,6 @@ export function WorkspacePage() {
           setIsBootstrapped(true);
           return;
         }
-
-        const payload = JSON.parse(storedProject) as {
-          name: string;
-          description: string;
-          type: string;
-          stack: string[];
-        };
 
         const snapshot = await runtime.initialize({
           name: payload.name ?? "Untitled Project",
