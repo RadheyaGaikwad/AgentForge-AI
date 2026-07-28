@@ -78,10 +78,12 @@ export function PricingSection() {
                   </li>
                 ))}
               </ul>
-              <GlowButton className="w-full">
-                Get Started Free
-                <ArrowRight className="h-4 w-4" />
-              </GlowButton>
+              <a href="/dashboard" className="block">
+                <GlowButton className="w-full">
+                  Get Started Free
+                  <ArrowRight className="h-4 w-4" />
+                </GlowButton>
+              </a>
             </div>
           </motion.div>
         </motion.div>

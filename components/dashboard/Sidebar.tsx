@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FolderKanban, LayoutGrid, LogOut, Plus, Settings, Sparkles } from "lucide-react";
+import { ArrowUpRight, FolderKanban, LayoutGrid, Plus, Settings, Sparkles } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 const navigation = [
@@ -13,10 +13,9 @@ const navigation = [
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+  const goHome = () => {
     window.sessionStorage.removeItem("new-project");
-    router.push("/login");
+    router.push("/dashboard");
   };
 
   return (
@@ -36,7 +35,7 @@ export function Sidebar() {
 
         <div className="mt-auto border-t border-white/10 pt-4">
           <div className="mb-3 flex items-center gap-3 px-3 text-sm text-white/60"><FolderKanban className="h-4 w-4" /> Project workspace</div>
-          <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/55 transition hover:bg-white/[0.05] hover:text-white"><LogOut className="h-4 w-4" />Log out</button>
+          <button type="button" onClick={() => void goHome()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/55 transition hover:bg-white/[0.05] hover:text-white"><ArrowUpRight className="h-4 w-4" />Dashboard</button>
         </div>
       </div>
     </aside>

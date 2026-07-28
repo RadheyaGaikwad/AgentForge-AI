@@ -52,7 +52,7 @@ export function Navbar() {
 
         <MagneticButton>
           <motion.a
-            href="/login"
+            href="/dashboard"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             className="group flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-medium text-[#05060B] shadow-[0_0_20px_rgba(255,255,255,0.08)] transition-shadow hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"

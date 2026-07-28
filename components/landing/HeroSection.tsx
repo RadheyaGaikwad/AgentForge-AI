@@ -131,7 +131,7 @@ export function HeroSection() {
                   </div>
 
                   <div className="mt-4 flex justify-end">
-                    <a href="/login">
+                    <a href="/dashboard">
                       <GlowButton size="lg" className="rounded-full px-6 py-3.5 text-sm sm:px-7">
                         Launch Project
                         <ArrowRight className="h-4 w-4" />

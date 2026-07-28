@@ -1,17 +1,29 @@
 import path from "node:path";
-import { currentUser } from "@/lib/auth";
 import { agentforgePrisma } from "@/lib/agentforgePrisma";
 
+const DEMO_USER_EMAIL = "demo@agentforge.local";
+
+async function getDemoUser() {
+  let user = await agentforgePrisma.user.findUnique({ where: { email: DEMO_USER_EMAIL } });
+  if (!user) {
+    user = await agentforgePrisma.user.create({
+      data: {
+        email: DEMO_USER_EMAIL,
+        passwordHash: "demo-password",
+      },
+    });
+  }
+  return user;
+}
+
 export async function GET(): Promise<Response> {
-  const user = await currentUser();
-  if (!user) return Response.json({ error: "Authentication required." }, { status: 401 });
+  const user = await getDemoUser();
   const projects = await agentforgePrisma.project.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } });
   return Response.json(projects);
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const user = await currentUser();
-  if (!user) return Response.json({ error: "Authentication required." }, { status: 401 });
+  const user = await getDemoUser();
   const body = await request.json().catch(() => ({})) as { name?: string; prompt?: string; projectType?: string };
   const name = body.name?.trim() || "Untitled Project";
   const prompt = body.prompt?.trim() || "";
