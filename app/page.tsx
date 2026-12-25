@@ -7,7 +7,7 @@ import { WorkflowPipeline } from "@/components/landing/WorkflowPipeline";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#05060B] text-white">
+    <main className="relative min-h-screen overflow-x-hidden bg-[#F7F3EA] text-slate-900">
       <BackgroundScene />
       <Navbar />
 

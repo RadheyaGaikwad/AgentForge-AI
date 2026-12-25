@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AgentList } from "@/components/workspace/AgentList";
-import { ApprovalCheckpointCard } from "@/components/workspace/ApprovalCheckpointCard";
 import { ProgressTracker } from "@/components/workspace/ProgressTracker";
 import { ProjectTimeline } from "@/components/workspace/ProjectTimeline";
 import { SidebarNav } from "@/components/workspace/SidebarNav";
@@ -12,7 +11,6 @@ import { PreviewManifestPanel } from "@/components/workspace/PreviewManifestPane
 import { OrchestrationRuntime } from "@/services/orchestrationRuntime";
 import { AIOrchestratorEngine } from "@/services/engines/aiOrchestratorEngine";
 import { projectBuilder } from "@/services/projectBuilder";
-import { projectMemoryService } from "@/services/memory/projectMemoryService";
 import { zipExportService } from "@/services/export/zipExportService";
 import { useAgentsStore, type WorkspaceAgent } from "@/stores/agentsStore";
 import { useProjectStore } from "@/stores/projectStore";
@@ -34,47 +32,6 @@ const createDefaultProject = () => ({
   progress: 0,
   createdAt: new Date().toISOString(),
 });
-
-const approvalMilestones = [
-  {
-    title: "Architecture complete",
-    description: "The architecture has been reviewed. Approve to continue into implementation.",
-    matches: (agents: Agent[]) => agents.some((agent) => agent.role === "System Architect" && agent.status === "Completed"),
-  },
-  {
-    title: "Frontend Ready",
-    description: "The frontend has been generated successfully. Please review the generated application before continuing.",
-    matches: (agents: Agent[]) => agents.some((agent) => agent.role === "Frontend Engineer" && agent.status === "Completed"),
-  },
-  {
-    title: "Backend complete",
-    description: "The backend foundation is ready for review. Approve to continue.",
-    matches: (agents: Agent[]) => agents.some((agent) => agent.role === "Backend Engineer" && agent.status === "Completed"),
-  },
-  {
-    title: "Database complete",
-    description: "The data layer is ready. Approve to progress to delivery preparation.",
-    matches: (agents: Agent[]) => agents.some((agent) => agent.role === "Database Engineer" && agent.status === "Completed"),
-  },
-  {
-    title: "Before completion",
-    description: "The build is ready for review. Approve to proceed to completion.",
-    matches: (agents: Agent[]) => agents.some((agent) => agent.role === "DevOps Engineer" && agent.status === "Completed"),
-  },
-];
-
-const getPendingApproval = (snapshot: { agents: Agent[] }, approvalCursor: number) => {
-  const milestone = approvalMilestones[approvalCursor];
-  if (!milestone || !milestone.matches(snapshot.agents)) {
-    return null;
-  }
-
-  return {
-    title: milestone.title,
-    description: milestone.description,
-    milestone: milestone.title,
-  };
-};
 
 const mapAgentToWorkspaceAgent = (agent: Agent): WorkspaceAgent => ({
   id: agent.id,
@@ -131,13 +88,11 @@ export function WorkspacePage() {
   const isStepInFlight = useRef(false);
   const [isBootstrapped, setIsBootstrapped] = useState(false);
   const [activeAgentId, setActiveAgentId] = useState<string | null>(null);
-  const [pendingApproval, setPendingApproval] = useState<null | { title: string; description: string; milestone: string }>(null);
-  const [approvalCursor, setApprovalCursor] = useState(0);
   const [notification, setNotification] = useState<{ tone: "success" | "warning" | "error"; message: string } | null>(null);
   const [builderSnapshot, setBuilderSnapshot] = useState(() => projectBuilder.getSnapshot());
 
   useEffect(() => {
-    if (!isBootstrapped || project?.status === "Completed" || pendingApproval) {
+    if (!isBootstrapped || project?.status === "Completed") {
       return;
     }
 
@@ -146,7 +101,7 @@ export function WorkspacePage() {
     }, 2500);
 
     return () => window.clearInterval(intervalId);
-  }, [advanceTick, isBootstrapped, pendingApproval, project?.status]);
+  }, [advanceTick, isBootstrapped, project?.status]);
 
   useEffect(() => {
     const initializeWorkspace = async () => {
@@ -232,7 +187,7 @@ export function WorkspacePage() {
   }, [runtime, setAgents, setEvents, setNodes, setProject, setTasks]);
 
   useEffect(() => {
-    if (!isBootstrapped || tick === 0 || pendingApproval || project?.status === "Completed") {
+    if (!isBootstrapped || tick === 0 || project?.status === "Completed") {
       return;
     }
 
@@ -259,13 +214,6 @@ export function WorkspacePage() {
         setEvents(snapshot.timelineEvents);
         setActiveAgentId(snapshot.activeAgentId);
         setBuilderSnapshot(projectBuilder.getSnapshot());
-
-        const approvalResponse = getPendingApproval(snapshot, approvalCursor);
-        if (approvalResponse) {
-          updateProject({ status: "Blocked" });
-          setPendingApproval(approvalResponse);
-          setApprovalCursor((current) => current + 1);
-        }
       } catch (error) {
         setNotification({
           tone: "error",
@@ -284,7 +232,7 @@ export function WorkspacePage() {
       isCancelled = true;
       isStepInFlight.current = false;
     };
-  }, [approvalCursor, isBootstrapped, pendingApproval, project?.status, runtime, setAgents, setEvents, setNodes, setProject, setTasks, tick, updateProject]);
+  }, [isBootstrapped, project?.status, runtime, setAgents, setEvents, setNodes, setProject, setTasks, tick]);
 
   useEffect(() => {
     if (!notification) {
@@ -318,8 +266,8 @@ export function WorkspacePage() {
   };
 
   const handleReviewFrontend = async () => {
-    if (!isPreviewReady || !builderSnapshot.previewManifest.previewUrl || builderSnapshot.previewManifest.previewUrl === "about:blank") {
-      setNotification({ tone: "warning", message: "The generated frontend preview is not ready yet." });
+    if (!project?.name) {
+      setNotification({ tone: "warning", message: "No project is available to preview yet." });
       return;
     }
 
@@ -330,19 +278,21 @@ export function WorkspacePage() {
           headers: {
             "Content-Type": "application/json",
           },
+          body: JSON.stringify({ projectName: project.name }),
         });
 
+        const json = await response.json();
         if (!response.ok) {
-          throw new Error("Preview request failed.");
+          throw new Error(json.error ?? "Preview request failed.");
         }
 
-        return (await response.json()) as { previewUrl?: string };
+        return json as { previewUrl?: string; error?: string };
       });
 
       const previewUrl = payload.previewUrl ?? builderSnapshot.previewManifest.previewUrl;
 
-      if (!previewUrl || previewUrl === "about:blank" || previewUrl === "http://localhost:3000") {
-        setNotification({ tone: "warning", message: "Preview failed to start. The generated app is not ready to review." });
+      if (!previewUrl) {
+        setNotification({ tone: "warning", message: payload.error ?? "Preview failed to start. The generated app is not ready to review." });
         return;
       }
 
@@ -355,41 +305,20 @@ export function WorkspacePage() {
       }
 
       setNotification({ tone: "success", message: `Reviewing frontend at ${previewUrl}.` });
-    } catch {
-      setNotification({ tone: "error", message: "Unable to resolve the frontend preview URL automatically." });
-    }
-  };
-
-  const handleApproveCheckpoint = () => {
-    const projectKey = project?.id ? projectMemoryService.resolveProjectKey(project.name, project.id) : projectMemoryService.resolveProjectKey("AgentForge Workspace");
-    projectMemoryService.rememberApproval(projectKey, pendingApproval?.title ?? "Checkpoint approved", project?.name ?? "AgentForge Workspace");
-    setPendingApproval(null);
-    updateProject({ status: "In Progress" });
-    setNotification({ tone: "success", message: "Execution resumed with the backend stage." });
-    advanceTick();
-  };
-
-  const handleRequestChanges = async () => {
-    const requestedChanges = window.prompt("Describe the UI changes you want the Frontend Agent to apply.");
-
-    if (!requestedChanges?.trim()) {
-      setNotification({ tone: "warning", message: "No UI change request was provided." });
-      return;
-    }
-
-    try {
-      const nextSnapshot = await runtime.rerunFrontendAgent(requestedChanges.trim());
-      setProject(nextSnapshot.project);
-      setAgents(nextSnapshot.agents.map(mapAgentToWorkspaceAgent));
-      setTasks(nextSnapshot.tasks);
-      setNodes(nextSnapshot.workflowNodes);
-      setEvents(nextSnapshot.timelineEvents);
-      setBuilderSnapshot(projectBuilder.getSnapshot());
-      setNotification({ tone: "success", message: "Frontend regeneration requested. Review the updated UI and continue when ready." });
     } catch (error) {
-      setNotification({ tone: "error", message: error instanceof Error ? error.message : "Frontend regeneration could not be completed." });
+      setNotification({ tone: "error", message: error instanceof Error ? error.message : "Unable to resolve the frontend preview URL automatically." });
     }
   };
+
+  const handleTimelineAction = async (action: string) => {
+    if (action === "Preview Project") {
+      await handleReviewFrontend();
+    }
+    if (action === "Download ZIP") {
+      await handleDownloadProject();
+    }
+  };
+
 
   const handleDownloadProject = async () => {
     if (!project) {
@@ -433,7 +362,7 @@ export function WorkspacePage() {
               <ProgressTracker
                 progress={project?.progress ?? 0}
                 activeAgentName={activeAgentName}
-                statusLabel={pendingApproval ? "Awaiting approval" : project?.status ?? "Preparing execution"}
+                statusLabel={project?.status ?? "Preparing execution"}
               />
 
               <section className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
@@ -453,17 +382,6 @@ export function WorkspacePage() {
                 <AgentList agents={agents} activeAgentId={activeAgentId} />
               </section>
 
-              {pendingApproval ? (
-                <ApprovalCheckpointCard
-                  title={pendingApproval.title}
-                  description={pendingApproval.description}
-                  status="✓ Frontend Generated"
-                  isPreviewReady={isPreviewReady}
-                  onReviewFrontend={handleReviewFrontend}
-                  onRequestChanges={handleRequestChanges}
-                  onContinue={handleApproveCheckpoint}
-                />
-              ) : null}
 
               {notification ? (
                 <div className={`rounded-[24px] border px-4 py-3 text-sm ${notification.tone === "error" ? "border-rose-400/20 bg-rose-400/10 text-rose-200" : notification.tone === "warning" ? "border-amber-400/20 bg-amber-400/10 text-amber-200" : "border-emerald-400/20 bg-emerald-400/10 text-emerald-200"}`}>
@@ -471,7 +389,7 @@ export function WorkspacePage() {
                 </div>
               ) : null}
 
-              <ProjectTimeline events={events} progress={project?.progress ?? 0} activeAgentName={activeAgentName} statusLabel={pendingApproval ? "Awaiting approval" : project?.status ?? "Preparing execution"} isCompleted={project?.status === "Completed"} />
+              <ProjectTimeline events={events} progress={project?.progress ?? 0} activeAgentName={activeAgentName} statusLabel={project?.status ?? "Preparing execution"} isCompleted={project?.status === "Completed"} onAction={handleTimelineAction} />
 
               <section className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
                 <PreviewManifestPanel manifest={builderSnapshot.previewManifest} />

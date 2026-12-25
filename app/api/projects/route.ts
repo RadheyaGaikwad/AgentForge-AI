@@ -28,6 +28,6 @@ export async function POST(request: Request): Promise<Response> {
   const name = body.name?.trim() || "Untitled Project";
   const prompt = body.prompt?.trim() || "";
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "generated-project";
-  const project = await agentforgePrisma.project.create({ data: { name, prompt, status: "Planning", outputFolder: path.join("GeneratedProjects", slug), userId: user.id } });
+  const project = await agentforgePrisma.project.create({ data: { name, prompt, status: "Planning", outputFolder: ["GeneratedProjects", slug].join("/"), userId: user.id } });
   return Response.json({ ...project, projectType: body.projectType ?? "Web Application" }, { status: 201 });
 }

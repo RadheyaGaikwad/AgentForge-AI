@@ -180,11 +180,15 @@ export function NewProjectPage() {
                         key={type.title}
                         type="button"
                         onClick={() => setSelectedType(type.title)}
-                        className="rounded-[24px] border border-cyan-400/30 bg-cyan-400/10 p-4 text-left transition-all"
+                        className={`rounded-[24px] border p-4 text-left transition-all ${
+                          selectedType === type.title
+                            ? "border-blue-600 bg-blue-600 text-white shadow-[0_10px_30px_rgba(37,99,235,0.18)] ring-2 ring-blue-600/20"
+                            : "border-slate-200 bg-white text-slate-800 hover:border-blue-300 hover:bg-blue-50"
+                        }`}
                       >
                         <div className="text-2xl">{type.icon}</div>
-                        <div className="mt-3 text-[15px] font-semibold text-white">{type.title}</div>
-                        <div className="mt-1 text-sm leading-7 text-cyan-50/90">{type.description}</div>
+                        <div className={`mt-3 text-[15px] font-semibold ${selectedType === type.title ? "!text-white" : "text-slate-900"}`}>{type.title}</div>
+                        <div className={`mt-1 text-sm leading-7 ${selectedType === type.title ? "!text-white" : "text-slate-600"}`}>{type.description}</div>
                       </button>
                     ))}
                   </div>

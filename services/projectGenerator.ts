@@ -89,8 +89,18 @@ export async function generateProject(options: ProjectGeneratorOptions): Promise
     metadata: { projectName, outputDirectory, fileCount: files.length },
   });
 
-  await resetGeneratedProjectDatabase(outputDirectory);
-  await resetGeneratedProjectArtifacts(outputDirectory);
+  const outputExists = await fs.stat(outputDirectory).then(() => true).catch(() => false);
+  if (!outputExists) {
+    await resetGeneratedProjectArtifacts(outputDirectory);
+  } else {
+    executionLogService.add({
+      level: "info",
+      actor: "Project Generator",
+      message: `Preserving existing generated project artifacts for ${outputDirectory}.`,
+      metadata: { outputDirectory },
+    });
+  }
+
   const { generatedFiles, skippedFiles } = await generateProjectFiles(outputDirectory, files);
 
   // Prisma's SQLite schema engine expects the configured database file to

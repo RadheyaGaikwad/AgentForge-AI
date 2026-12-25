@@ -88,8 +88,23 @@ export async function prepareProjectPreview(projectDirectory: string, artifacts:
   };
 }
 
-export async function resolvePreviewUrl(projectDirectory = path.join(process.cwd(), "GeneratedProjects")): Promise<string> {
+export async function resolvePreviewUrl(projectDirectory?: string): Promise<string> {
+  if (projectDirectory) {
+    try {
+      await fs.access(projectDirectory);
+      const serverResult = await startPreviewServer({ cwd: projectDirectory, port: 3000, timeoutMs: 90000 });
+      if (serverResult.started && serverResult.url) {
+        return serverResult.url;
+      }
+    } catch {
+      // fall through to detection fallback
+    }
+  }
+
   const detection = await detectPreviewUrl();
-  if (detection.source === "configured" || detection.source === "detected") return detection.url;
-  return (await startPreviewServer({ cwd: projectDirectory, port: 3000, timeoutMs: 90000 })).url ?? "";
+  if (detection.source === "configured" || detection.source === "detected") {
+    return detection.url;
+  }
+
+  return "";
 }

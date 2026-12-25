@@ -4,9 +4,27 @@ import { buildEntityRegistry, type EntityRegistryEntry } from "@/services/entity
 export interface ProjectTemplateFile { relativePath: string; content: string; }
 
 const baseFiles = (projectName: string): ProjectTemplateFile[] => [
-  { relativePath: "package.json", content: JSON.stringify({ name: projectName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "generated-app", private: true, version: "0.1.0", scripts: { dev: "next dev", build: "next build", start: "next start", lint: "eslint .", "prisma:generate": "prisma generate", "prisma:push": "prisma db push" }, dependencies: { "@prisma/client": "^6.0.0", next: "16.2.10", react: "19.2.4", "react-dom": "19.2.4" }, devDependencies: { "@tailwindcss/postcss": "^4", "@types/node": "^20", "@types/react": "^19", "@types/react-dom": "^19", eslint: "^9", "eslint-config-next": "16.2.10", prisma: "^6.0.0", tailwindcss: "^4", typescript: "^5" } }, null, 2) },
+  { relativePath: "package.json", content: JSON.stringify({
+    name: projectName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "generated-app",
+    private: true,
+    version: "0.1.0",
+    scripts: {
+      dev: "next dev",
+      predev: "npm run prisma:setup",
+      build: "next build",
+      prebuild: "npm run prisma:generate",
+      start: "next start",
+      lint: "eslint .",
+      postinstall: "prisma generate",
+      "prisma:generate": "prisma generate",
+      "prisma:push": "prisma db push",
+      "prisma:setup": "npm run prisma:generate && npm run prisma:push",
+    },
+    dependencies: { "@prisma/client": "^6.0.0", next: "16.2.10", react: "19.2.4", "react-dom": "19.2.4" },
+    devDependencies: { "@tailwindcss/postcss": "^4", "@types/node": "^20", "@types/react": "^19", "@types/react-dom": "^19", eslint: "^9", "eslint-config-next": "16.2.10", prisma: "^6.0.0", tailwindcss: "^4", typescript: "^5" },
+  }, null, 2) },
   { relativePath: "tsconfig.json", content: JSON.stringify({ compilerOptions: { target: "ES2022", lib: ["dom", "dom.iterable", "es2022"], strict: true, noEmit: true, module: "esnext", moduleResolution: "bundler", jsx: "preserve", plugins: [{ name: "next" }], paths: { "@/*": ["./*"] } }, include: ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"], exclude: ["node_modules"] }, null, 2) },
-  { relativePath: "next.config.ts", content: "import type { NextConfig } from 'next';\nconst nextConfig: NextConfig = {};\nexport default nextConfig;\n" },
+  { relativePath: "next.config.ts", content: "import type { NextConfig } from 'next';\nconst nextConfig: NextConfig = { turbopack: { root: process.cwd() } };\nexport default nextConfig;\n" },
   { relativePath: "eslint.config.mjs", content: "import { defineConfig, globalIgnores } from 'eslint/config';\nimport nextVitals from 'eslint-config-next/core-web-vitals';\nexport default defineConfig([...nextVitals, { rules: { 'react-hooks/set-state-in-effect': 'off' } }, globalIgnores(['.next/**', 'node_modules/**'])]);\n" },
   { relativePath: "postcss.config.mjs", content: "const config = {\n  plugins: {\n    '@tailwindcss/postcss': {},\n  },\n};\n\nexport default config;\n" },
   { relativePath: ".env", content: "DATABASE_URL=\"file:./dev.db\"\n" }, { relativePath: ".env.example", content: "DATABASE_URL=\"file:./dev.db\"\n" }, { relativePath: ".gitignore", content: "node_modules\n.next\n.env\nprisma/dev.db\n" },
@@ -31,6 +49,28 @@ export function buildProjectTemplates(projectName: string, architecture: Detecte
   files.push({ relativePath: "app/layout.tsx", content: `import type { Metadata } from 'next';\nimport './globals.css';\nexport const metadata:Metadata={title:'${title}',description:'${architecture.domain} application'};\nexport default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="en"><body>{children}</body></html>}\n` });
   files.push({ relativePath: "app/page.tsx", content: `'use client';\nimport { useState } from 'react';\n${entityRegistry.map((item) => `import ${item.uiResourceName}Manager from '@/components/${item.uiResourceName}Manager';`).join("\n")}\nconst resources=[${entityRegistry.map((item) => `{key:'${item.apiRouteName}',label:'${item.name}',singular:'${item.singular}'}`).join(",")}];\nexport default function HomePage(){const [active,setActive]=useState(resources[0]?.key??'');const current=resources.find(item=>item.key===active)??resources[0];return <div className="min-h-screen bg-slate-50"><aside className="hidden fixed inset-y-0 left-0 w-64 border-r border-slate-200 bg-white p-5 lg:block"><div className="mb-9 flex items-center gap-3"><div className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 font-bold text-white">A</div><div><p className="font-bold text-slate-900">${title}</p><p className="text-xs text-slate-500">Admin workspace</p></div></div><p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">Workspace</p><nav className="space-y-1">{resources.map(item=><button key={item.key} onClick={()=>setActive(item.key)} className={\`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition \${active===item.key?'bg-indigo-50 text-indigo-700':'text-slate-600 hover:bg-slate-50'}\`}><span className="grid h-6 w-6 place-items-center rounded-md bg-current/10 text-xs">{item.singular.charAt(0)}</span>{item.label}</button>)}</nav><div className="absolute bottom-5 left-5 right-5 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Built for ${architecture.domain}</div></aside><div className="lg:pl-64"><header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur lg:px-8"><div className="flex items-center gap-3 lg:hidden"><div className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-sm font-bold text-white">A</div><span className="font-bold">${title}</span></div><div className="hidden text-sm text-slate-500 lg:block">Dashboard <span className="mx-2 text-slate-300">/</span><span className="font-medium text-slate-800">{current?.label}</span></div><div className="flex items-center gap-3"><button className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications">◌</button><div className="grid h-8 w-8 place-items-center rounded-full bg-slate-900 text-xs font-bold text-white">AD</div></div></header><main className="mx-auto max-w-7xl p-5 lg:p-8"><div className="mb-6 grid gap-4 sm:grid-cols-3"><div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white sm:col-span-2"><p className="text-sm font-medium text-indigo-100">Welcome back</p><h1 className="mt-1 text-2xl font-bold">Manage your ${architecture.domain} with confidence.</h1><p className="mt-2 text-sm text-indigo-100">Everything you need is organized in one focused workspace.</p></div><div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">Active resource</p><p className="mt-2 text-xl font-bold text-slate-900">{current?.label}</p><p className="mt-1 text-xs font-medium text-emerald-600">● System operational</p></div></div>{active==='${entityRegistry[0]?.apiRouteName}'&&<${primary.uiResourceName}Manager/>}${entityRegistry.slice(1).map((item) => `{active==='${item.apiRouteName}'&&<${item.uiResourceName}Manager/>}`).join("")}</main></div></div>}\n` });
   for (const item of entityRegistry) { files.push({ relativePath: `components/${item.uiResourceName}Manager.tsx`, content: manager(item, architecture.domain) }, { relativePath: `app/api/${item.apiRouteName}/route.ts`, content: route(item) }, { relativePath: `app/api/${item.apiRouteName}/[id]/route.ts`, content: detailRoute(item) }); }
-  files.push({ relativePath: "README.md", content: `# ${title}\n\nDomain: ${architecture.domain}\n\nEntities: ${architecture.entities.map(item => item.name).join(", ")}\n\nRelationships: ${architecture.relationships.join(" ")}\n\nRun: npm install, npm run prisma:generate, npm run prisma:push, npm run dev.\n` });
+  files.push({ relativePath: "README.md", content: `# ${title}
+
+Domain: ${architecture.domain}
+
+Entities: ${architecture.entities.map((item) => item.name).join(", ")}
+
+Relationships: ${architecture.relationships.join(" ")}
+
+## Run locally
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+
+Installing dependencies generates the Prisma client. Starting the development server synchronizes the local SQLite database with the schema before Next.js starts.
+
+To run database setup manually, use \`npm run prisma:setup\`.
+
+## Deployment
+
+Configure \`DATABASE_URL\` for a persistent database supported by the deployment host. The generated default SQLite database is intended for local development; production deployments should use a persistent database and an appropriate migration workflow.
+` });
   return files;
 }

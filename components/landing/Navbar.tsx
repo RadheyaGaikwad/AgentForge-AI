@@ -20,10 +20,10 @@ export function Navbar() {
     >
       <nav
         className={cn(
-          "mx-auto flex max-w-7xl items-center justify-between rounded-2xl border px-5 py-3 transition-all duration-500 md:px-6",
+          "mx-auto flex max-w-7xl items-center justify-between rounded-2xl border px-5 py-3 shadow-[0_12px_35px_rgba(15,23,42,0.12)] transition-all duration-500 md:px-6",
           scrolled
-            ? "border-white/[0.08] bg-[#0B1020]/80 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-2xl"
-            : "border-white/[0.04] bg-white/[0.02] backdrop-blur-xl"
+            ? "border-slate-200/90 bg-[#fffdf8]/95 backdrop-blur-2xl"
+            : "border-slate-200/70 bg-[#fffdf8]/90 backdrop-blur-xl"
         )}
       >
         <Link href="#" className="group flex items-center gap-3">
@@ -33,7 +33,7 @@ export function Navbar() {
               <Sparkles className="h-4 w-4 text-white" strokeWidth={2} />
             </div>
           </div>
-          <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">
+          <span className="text-[15px] font-semibold tracking-[-0.02em] text-slate-900">
             AgentForge
           </span>
         </Link>
@@ -43,7 +43,7 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-lg px-4 py-2 text-[13px] text-white/45 transition-all duration-300 hover:bg-white/[0.04] hover:text-white/90"
+              className="rounded-lg px-4 py-2 text-[13px] font-medium text-slate-600 transition-all duration-300 hover:bg-slate-100 hover:text-slate-950"
             >
               {link.label}
             </a>
@@ -55,7 +55,7 @@ export function Navbar() {
             href="/dashboard"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="group flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-medium text-[#05060B] shadow-[0_0_20px_rgba(255,255,255,0.08)] transition-shadow hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+            className="group flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(15,23,42,0.18)] transition-all hover:bg-blue-600"
           >
             Launch App
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

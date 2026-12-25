@@ -956,7 +956,7 @@ export class MockOrchestratorEngine implements IOrchestrationEngine {
       Waiting: 40,
       Reviewing: 85,
       Fixing: 70,
-      Verified: 95,
+      Verified: 100,
       Completed: 100,
     };
 

@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #05060B;
-  --foreground: #ededed;
-  --surface: #0B1020;
+  --background: #f7f3ea;
+  --foreground: #172033;
+  --surface: #fffdf8;
 }
 
 @theme inline {
@@ -41,8 +41,8 @@ body {
 }
 
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
-  color: white;
+  background: rgba(37, 99, 235, 0.18);
+  color: #172033;
 }
 
 ::-webkit-scrollbar {
@@ -54,10 +54,112 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(71, 85, 105, 0.22);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.15);
+}
+
+/* Final cream/white application theme */
+[class*="bg-[#05060B]"],
+[class*="bg-[#05060b]"] {
+  background-color: #f7f3ea !important;
+}
+
+[class*="bg-[#0B1020]"],
+[class*="bg-[#060811]"] {
+  background-color: #fffdf8 !important;
+}
+
+[class*="border-white"] {
+  border-color: rgba(71, 85, 105, 0.16) !important;
+}
+
+[class*="bg-white/["] {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.text-white {
+  color: #172033 !important;
+}
+
+[class*="text-white/"] {
+  color: #172033 !important;
+}
+
+/* Keep all readable UI copy dark on cream surfaces. */
+[class*="text-slate-400"],
+[class*="text-slate-500"],
+[class*="text-slate-600"],
+[class*="text-slate-700"] {
+  color: #172033 !important;
+}
+
+/* Dark, readable status accents for the cream application theme. */
+[class*="text-cyan-"] {
+  color: #0369a1 !important;
+}
+
+[class*="text-violet-"] {
+  color: #6d28d9 !important;
+}
+
+[class*="text-purple-"] {
+  color: #7e22ce !important;
+}
+
+[class*="text-indigo-"] {
+  color: #3730a3 !important;
+}
+
+[class*="text-emerald-"] {
+  color: #047857 !important;
+}
+
+[class*="text-amber-"] {
+  color: #92400e !important;
+}
+
+[class*="text-rose-"] {
+  color: #be123c !important;
+}
+
+[class*="text-fuchsia-"] {
+  color: #a21caf !important;
+}
+
+select option {
+  background: #fffdf8;
+  color: #172033;
+}
+
+button[class*="bg-gradient-to"],
+button[class*="bg-indigo-"],
+button[class*="bg-cyan-"],
+a[class*="bg-slate-900"],
+a[class*="bg-blue-"] {
+  color: #ffffff !important;
+}
+
+input,
+textarea,
+select {
+  color: #172033;
+  caret-color: #2563eb;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 3px;
 }

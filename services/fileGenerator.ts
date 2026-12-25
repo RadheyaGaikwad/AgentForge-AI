@@ -32,10 +32,14 @@ export async function generateProjectFiles(baseDir: string, files: ProjectFileSp
     fs.mkdir(path.join(baseDir, "snapshots"), { recursive: true }),
   ]);
 
-  for (const file of files) {
+  const writeResults = await Promise.all(files.map(async (file) => {
     const targetPath = path.join(baseDir, file.relativePath);
     const result = await writeGeneratedFile(targetPath, file.content);
+    return { file, targetPath, result };
+  }));
 
+  for (const writeResult of writeResults) {
+    const { file, targetPath, result } = writeResult;
     if (result.status === "written") {
       generatedFiles.push(file.relativePath);
       executionLogService.add({

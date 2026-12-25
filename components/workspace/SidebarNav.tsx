@@ -32,8 +32,8 @@ export function SidebarNav() {
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <div>
-            <p className="text-sm font-medium text-white/40">AgentForge</p>
-            <p className="text-lg font-semibold tracking-[-0.02em] text-white">Workspace</p>
+            <p className="text-sm font-medium text-slate-600">AgentForge</p>
+            <p className="text-lg font-semibold tracking-[-0.02em] text-slate-950">Workspace</p>
           </div>
         </div>
 
@@ -48,7 +48,7 @@ export function SidebarNav() {
                 whileHover={{ x: 4, scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 380, damping: 24 }}
               >
-                <Link href={item.href} className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-[15px] transition-all ${isActive ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" : "text-white/55 hover:bg-white/[0.05] hover:text-white/80"}`}>
+                <Link href={item.href} className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-[15px] transition-all ${isActive ? "border border-slate-200 bg-blue-50 text-slate-950 shadow-[0_6px_18px_rgba(37,99,235,0.08)]" : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"}`}>
                   <Icon className="h-4.5 w-4.5" />
                   <span>{item.label}</span>
                 </Link>

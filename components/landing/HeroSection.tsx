@@ -13,18 +13,18 @@ import { GlassPanel } from "@/components/ui/AnimatedText";
 import { AICoreVisualization } from "@/components/landing/AICoreVisualization";
 
 const suggestionChips = [
-  "🏥 Hospital Management",
-  "🏋️ Gym Management",
-  "📚 Library Management",
-  "📦 Inventory Management",
-  "🤝 CRM",
-  "🏢 ERP",
-  "🏫 School Management",
-  "🏨 Hotel Management",
-  "👥 HR Management",
-  "💼 Payroll Management",
-  "🧾 Billing System",
-  "🏭 Custom Business Application",
+  { emoji: "🏥", label: "Hospital Management" },
+  { emoji: "🏋️", label: "Gym Management" },
+  { emoji: "📚", label: "Library Management" },
+  { emoji: "📦", label: "Inventory Management" },
+  { emoji: "🤝", label: "CRM" },
+  { emoji: "🏢", label: "ERP" },
+  { emoji: "🏫", label: "School Management" },
+  { emoji: "🏨", label: "Hotel Management" },
+  { emoji: "👥", label: "HR Management" },
+  { emoji: "💼", label: "Payroll Management" },
+  { emoji: "🧾", label: "Billing System" },
+  { emoji: "🏭", label: "Custom Business Application" },
 ];
 
 export function HeroSection() {
@@ -39,11 +39,11 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="mb-6 text-sm font-medium tracking-wide text-white/40">
+            <p className="mb-6 text-sm font-medium tracking-wide text-slate-400">
               Business application generation platform
             </p>
 
-            <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-white">
+            <h1 className="text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-slate-900">
               AgentForge builds
               <br />
               business software faster.
@@ -55,7 +55,7 @@ export function HeroSection() {
               <AnimatedGradientText>Desktop Applications</AnimatedGradientText>
             </p>
 
-            <p className="mt-7 max-w-lg text-base leading-relaxed text-white/40 md:text-[17px]">
+            <p className="mt-7 max-w-lg text-base leading-relaxed text-slate-800 md:text-[17px]">
               Generate production-ready business web applications and desktop application projects for real operations teams.
             </p>
           </motion.div>
@@ -68,8 +68,8 @@ export function HeroSection() {
             id="launch"
           >
             <div className="absolute inset-0 rounded-[32px] bg-gradient-to-r from-indigo-500/20 via-cyan-400/15 to-purple-500/20 blur-3xl" />
-            <GlassPanel className="relative overflow-hidden border-white/[0.12] p-[1px] shadow-[0_25px_90px_rgba(2,6,23,0.45)]">
-              <div className="relative overflow-hidden rounded-[30px] bg-[#060811]/85 p-5 sm:p-6">
+            <GlassPanel className="relative overflow-hidden border-slate-200/90 p-[1px] shadow-[0_25px_90px_rgba(2,6,23,0.32)]">
+              <div className="relative overflow-hidden rounded-[30px] bg-[#fffdf8] p-5 sm:p-6">
                 <motion.div
                   animate={{ opacity: [0.6, 1, 0.6], scale: [0.98, 1, 0.98] }}
                   transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
@@ -83,49 +83,50 @@ export function HeroSection() {
 
                 <div className="relative">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-cyan-300">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-blue-700">
                       <Sparkles className="h-3.5 w-3.5" />
                       Project Builder
                     </div>
-                    <div className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/35">
+                    <div className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-500">
                       ⌘ ↵
                     </div>
                   </div>
 
                   <textarea
-                    className="mt-5 min-h-[140px] w-full resize-none border-none bg-transparent text-[17px] leading-8 text-white/85 outline-none placeholder:text-white/35 sm:text-[18px]"
+                    className="mt-5 min-h-[140px] w-full resize-none border-none bg-transparent text-[17px] leading-8 text-slate-800 outline-none placeholder:text-slate-400 sm:text-[18px]"
                     placeholder="Generate a hospital, gym, library, inventory, CRM, ERP, school, hotel, HR, payroll, billing, or custom business application..."
                   />
 
                   <div className="mt-4 flex flex-wrap gap-2">
                     {suggestionChips.map((chip, index) => (
                       <motion.button
-                        key={chip}
+                        key={chip.label}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 + index * 0.04, duration: 0.35 }}
                         whileHover={{ y: -2, scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="rounded-full border border-white/[0.08] bg-white/[0.04] px-3.5 py-2 text-[13px] text-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.2)] backdrop-blur-xl transition-all hover:border-cyan-400/30 hover:bg-cyan-400/10 hover:text-white"
+                        className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-left text-[13px] font-semibold leading-5 text-slate-950 shadow-[0_6px_18px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all hover:border-blue-400 hover:bg-blue-50 hover:text-blue-900"
                       >
-                        {chip}
+                        <span aria-hidden="true" className="text-base leading-none">{chip.emoji}</span>
+                        <span className="text-slate-950">{chip.label}</span>
                       </motion.button>
                     ))}
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
-                    <div className="flex flex-wrap items-center gap-3 text-[13px] text-white/50">
-                      <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-4">
+                    <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600">
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">
                         Delivery Team Ready
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[12px] text-white/45 sm:text-[13px]">
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
-                        Team Size: <span className="ml-1 font-semibold text-white">8 agents</span>
+                    <div className="flex flex-wrap items-center gap-3 text-[12px] text-slate-600 sm:text-[13px]">
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
+                        Team Size: <span className="ml-1 font-semibold text-slate-900">8 agents</span>
                       </span>
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
-                        Build Time: <span className="ml-1 font-semibold text-white">3 min</span>
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
+                        Build Time: <span className="ml-1 font-semibold text-slate-900">3 min</span>
                       </span>
                     </div>
                   </div>
@@ -168,7 +169,7 @@ export function HeroSection() {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1.5">
+            <div className="flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/50 px-3 py-1.5">
               <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
               <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
               <span className="text-[12px] text-white/50">12.4k</span>

@@ -148,10 +148,10 @@ export default function SettingsPage() {
                   <select
                     value={provider}
                     onChange={(event) => handleProviderChange(event.target.value)}
-                    className="mt-2 w-full rounded-[22px] border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white outline-none"
+                    className="mt-2 w-full rounded-[22px] border border-slate-200 bg-white px-4 py-3 text-[15px] text-slate-950 outline-none"
                   >
                     {providerOptions.map((option) => (
-                      <option key={option.id} value={option.id} className="bg-[#05060B] text-white">
+                      <option key={option.id} value={option.id} className="bg-[#fffdf8] text-slate-950">
                         {option.label}
                       </option>
                     ))}
@@ -164,10 +164,10 @@ export default function SettingsPage() {
                     value={model}
                     onChange={(event) => setModel(event.target.value)}
                     disabled={provider === "mock"}
-                    className="mt-2 w-full rounded-[22px] border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-2 w-full rounded-[22px] border border-slate-200 bg-white px-4 py-3 text-[15px] text-slate-950 outline-none disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {availableModels.map((option) => (
-                      <option key={option} value={option} className="bg-[#05060B] text-white">
+                      <option key={option} value={option} className="bg-[#fffdf8] text-slate-950">
                         {option}
                       </option>
                     ))}
@@ -270,11 +270,11 @@ export default function SettingsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-[11px] uppercase tracking-[0.24em] text-white/35">Connection</p>
-                    <p className="mt-2 text-lg font-semibold text-white">{connectionStatus}</p>
+                    <p className="mt-2 text-lg font-bold text-slate-950">{connectionStatus}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-white/35">Current model</p>
-                    <p className="mt-2 text-sm text-cyan-300">{model}</p>
+                    <p className="mt-2 text-sm font-semibold text-blue-700">{model}</p>
                   </div>
                 </div>
 
@@ -282,14 +282,16 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={handleValidateApiKey}
-                    className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-4 py-3 text-sm text-cyan-200 transition hover:bg-cyan-400/15"
+                    className="rounded-full border border-blue-300 px-4 py-3 text-sm font-bold transition"
+                    style={{ backgroundColor: "#eff6ff", color: "#1e3a8a" }}
                   >
                     Validate API Key
                   </button>
                   <button
                     type="button"
                     onClick={handleCheckProviderHealth}
-                    className="rounded-full border border-violet-400/25 bg-violet-400/10 px-4 py-3 text-sm text-violet-200 transition hover:bg-violet-400/15"
+                    className="rounded-full border border-violet-300 px-4 py-3 text-sm font-bold transition"
+                    style={{ backgroundColor: "#f5f3ff", color: "#5b21b6" }}
                   >
                     Check Provider Health
                   </button>

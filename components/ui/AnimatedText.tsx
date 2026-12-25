@@ -13,7 +13,7 @@ export function AnimatedGradientText({ children, className }: AnimatedGradientTe
     <span
       className={cn(
         "bg-[length:200%_auto] bg-clip-text text-transparent",
-        "bg-gradient-to-r from-indigo-300 via-cyan-300 to-purple-300",
+        "bg-gradient-to-r from-indigo-700 via-blue-700 to-cyan-700",
         "animate-[gradient-shift_6s_ease_infinite]",
         className
       )}

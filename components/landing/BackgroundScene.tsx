@@ -31,7 +31,7 @@ export function BackgroundScene() {
 
   return (
     <div ref={ref} className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden>
-      <div className="absolute inset-0 bg-[#05060B]" />
+      <div className="absolute inset-0 bg-[#F7F3EA]" />
 
       {/* Mesh gradients */}
       <motion.div style={{ opacity }} className="absolute inset-0">
@@ -72,7 +72,7 @@ export function BackgroundScene() {
         className="absolute inset-0 opacity-[0.025]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)",
+            "linear-gradient(rgba(71,85,105,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(71,85,105,0.12) 1px, transparent 1px)",
           backgroundSize: "80px 80px",
           maskImage: "radial-gradient(ellipse at center, black 20%, transparent 70%)",
         }}
@@ -108,7 +108,7 @@ export function BackgroundScene() {
       <div className="absolute inset-0 opacity-[0.012] mix-blend-overlay bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJhIiB4PSIwIiB5PSIwIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii43NSIgc3RpdGNoVGlsZXM9InN0aXRjaCIgdHlwZT0iZnJhY3RhbE5vaXNlIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiBmaWx0ZXI9InVybCgjYSkiIG9wYWNpdHk9IjEiLz48L3N2Zz4=')]" />
 
       {/* Vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#05060B_75%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#F7F3EA_78%)]" />
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function FloatingCode({ code, className, delay = 0 }: FloatingCodeProps) 
         y: { duration: 6, repeat: Infinity, ease: "easeInOut", delay },
       }}
       className={cn(
-        "pointer-events-none absolute hidden rounded-xl border border-white/[0.06] bg-[#0B1020]/80 px-4 py-3 font-mono text-[10px] leading-relaxed text-white/30 backdrop-blur-xl lg:block",
+        "pointer-events-none absolute hidden rounded-xl border border-slate-200 bg-white/80 px-4 py-3 font-mono text-[10px] leading-relaxed text-slate-600 shadow-[0_12px_35px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:block",
         className
       )}
     >

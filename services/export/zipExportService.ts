@@ -112,27 +112,17 @@ export class ZipExportService {
     }
 
     const projectName = project?.name;
+    const projectPath = project?.projectPath;
 
-    if (!projectName) {
-      throw new Error("Project name is required to build the ZIP archive.");
+    if (!projectName && !projectPath) {
+      throw new Error("Project name or generated project path is required to build the ZIP archive.");
     }
 
-    const response = await fetch(`/api/project-archive?project=${encodeURIComponent(projectName)}`);
+    const query = projectPath
+      ? `projectPath=${encodeURIComponent(projectPath)}`
+      : `project=${encodeURIComponent(projectName ?? "")}`;
 
-    if (!response.ok) {
-      throw new Error(`Archive request failed with status ${response.status}.`);
-    }
-
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = projectPackageService.getArchiveName(project);
-    anchor.style.display = "none";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
+    window.location.assign(`/api/project-archive?${query}`);
   }
 }
 

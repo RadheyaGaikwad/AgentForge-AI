@@ -39,16 +39,51 @@ function zip(files: Array<{ name: string; data: Buffer }>): Buffer {
   return Buffer.concat([...locals, directory, u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(directory.length), u32(offset), u16(0)]);
 }
 
+const slugifyProjectName = (value: string): string => {
+  const normalized = value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return normalized || "generated";
+};
+
+const resolveGeneratedProjectDirectory = (projectName?: string, projectPath?: string): string | null => {
+  const generatedRoot = path.join(process.cwd(), "GeneratedProjects");
+
+  if (projectPath) {
+    const resolvedPath = path.resolve(projectPath);
+    const candidate = resolvedPath.startsWith(generatedRoot) ? resolvedPath : path.resolve(process.cwd(), projectPath);
+    if (!candidate.startsWith(generatedRoot)) {
+      return null;
+    }
+    return candidate;
+  }
+
+  if (!projectName?.trim()) {
+    return null;
+  }
+
+  const slug = slugifyProjectName(projectName);
+  return path.join(generatedRoot, slug);
+};
+
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest): Promise<Response> {
-  const requested = request.nextUrl.searchParams.get("project") ?? "";
-  const slug = requested.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  if (!slug) return Response.json({ error: "A project name is required." }, { status: 400 });
-  const directory = path.join(process.cwd(), "GeneratedProjects", slug);
+  const projectName = request.nextUrl.searchParams.get("project") ?? "";
+  const projectPath = request.nextUrl.searchParams.get("projectPath") ?? "";
+  const directory = resolveGeneratedProjectDirectory(projectName, projectPath);
+
+  if (!directory) {
+    return Response.json({ error: "A project name or valid generated project path is required." }, { status: 400 });
+  }
+
   try {
     const archive = zip(await filesIn(directory));
-    return new Response(new Uint8Array(archive), { headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${slug}.zip"` } });
+    const filename = path.basename(directory).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "generated";
+    return new Response(new Uint8Array(archive), {
+      headers: {
+        "Content-Type": "application/zip",
+        "Content-Disposition": `attachment; filename="${filename}.zip"`,
+      },
+    });
   } catch {
     return Response.json({ error: "Generated project was not found." }, { status: 404 });
   }

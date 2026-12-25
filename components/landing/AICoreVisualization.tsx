@@ -46,7 +46,7 @@ function AgentOrbitCard({
       }}
     >
       <div
-        className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0B1020]/90 px-2.5 py-2 backdrop-blur-xl"
+        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#fffdf8] px-2.5 py-2 shadow-[0_10px_28px_rgba(15,23,42,0.14)] backdrop-blur-xl"
         style={{ boxShadow: `0 0 20px ${agent.glow}` }}
       >
         <div
@@ -56,8 +56,8 @@ function AgentOrbitCard({
           <Icon className="h-3.5 w-3.5" style={{ color: agent.color }} strokeWidth={1.5} />
         </div>
         <div className="min-w-0">
-          <p className="truncate text-[10px] font-medium text-white/80">{agent.role.split(" ")[0]}</p>
-          <p className="truncate text-[9px] text-white/30">{agent.name}</p>
+          <p className="truncate text-[10px] font-medium text-slate-800">{agent.role.split(" ")[0]}</p>
+          <p className="truncate text-[9px] text-slate-500">{agent.name}</p>
         </div>
         <div
           className={cn(

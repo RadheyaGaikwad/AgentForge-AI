@@ -29,13 +29,13 @@ export function ProgressTracker({ progress, activeAgentName, statusLabel }: Prog
           <p className="text-sm font-medium text-white/40">Build Progress</p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-white">Delivery pipeline</h2>
         </div>
-        <div className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1.5 text-[12px] font-medium text-cyan-300">
+        <div className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-[12px] font-medium text-blue-800">
           {Math.max(progress, 0)}% complete
         </div>
       </div>
 
-      <div className="mt-4 text-[13px] text-white/50">
-        <span className="text-white/70">{statusLabel ?? "Preparing execution"}</span>
+      <div className="mt-4 text-[13px] text-slate-700">
+        <span className="font-semibold text-slate-950">{statusLabel ?? "Preparing execution"}</span>
         {activeAgentName ? ` · ${activeAgentName}` : null}
       </div>
 
@@ -48,8 +48,8 @@ export function ProgressTracker({ progress, activeAgentName, statusLabel }: Prog
             transition={{ delay: index * 0.06, duration: 0.3 }}
             className={`rounded-full border px-4 py-2.5 text-[14px] font-medium transition-all ${
               step.active
-                ? "border-cyan-400/30 bg-cyan-400/10 text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.16)]"
-                : "border-white/[0.08] bg-white/[0.03] text-white/50"
+                ? "border-blue-300 bg-blue-50 text-slate-950 shadow-[0_6px_18px_rgba(37,99,235,0.10)]"
+                : "border-slate-200 bg-white text-slate-700"
             }`}
           >
             {step.label}
